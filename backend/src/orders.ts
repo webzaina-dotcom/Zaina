@@ -51,7 +51,8 @@ export function orders(db: PrismaClient, secret: string) {
     const { customer, items } = body.data;
 
     let userId: string | undefined;
-    try { userId = (jwt.verify(req.cookies.token, secret) as { id: string }).id; } catch { /* guest */ }
+    try { userId = (jwt.verify(req.cookies.token, secret) as { id: string }).id; } catch { /* not logged in */ }
+    if (!userId) { res.status(401).json({ error: "Please log in to place your order" }); return; }
 
     try {
       const saved = await db.$transaction(async (tx) => {

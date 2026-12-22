@@ -1,4 +1,4 @@
-const BASE = "http://localhost:4000/api";
+const BASE = "/api"; // same origin: Vercel rewrite in production, Vite proxy locally
 
 export type User = { id: string; name: string; email?: string };
 

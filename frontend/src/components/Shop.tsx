@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { BookOpen, Heart, House, Info, LayoutGrid, LogOut, Mail, MapPin, Menu, Package, Phone, Search, ShoppingCart, Tag, User, X } from "lucide-react";
+import { ArrowUp, BookOpen, Heart, House, Info, LayoutGrid, LogOut, Mail, MapPin, Menu, Package, Phone, Search, ShoppingCart, Tag, User, X } from "lucide-react";
 import { useStored, type Product } from "../services/store";
 import { api } from "../services/api";
 import { categories, contact } from "../config/site";
@@ -55,7 +55,7 @@ export function Shell({ children, full }: { children: ReactNode; full?: boolean 
         </div>
       )}
 
-      <main className={full ? "" : "mx-auto max-w-6xl px-4 py-8"}>{children}</main>
+      <main className={`page-in ${full ? "" : "mx-auto max-w-6xl px-4 py-12"}`}>{children}</main>
 
       <footer className="grid items-start gap-12 bg-[#06172e] px-8 py-16 leading-8 md:px-20 text-sm text-white sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col items-center gap-3 self-start"><Logo light /><p>Elegance in Every Thread</p></div>
@@ -70,6 +70,9 @@ export function Shell({ children, full }: { children: ReactNode; full?: boolean 
           <p className="flex gap-2"><MapPin size={16} />{contact.city}</p></div>
         <p className="border-t border-gold pt-4 sm:col-span-2 lg:col-span-4">© 2026 ZAINA by Sara. All Rights Reserved.</p>
       </footer>
+
+      <button aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        className="fixed right-4 bottom-24 z-20 grid size-12 place-items-center rounded-full bg-[#d9a247] text-white shadow-xl transition hover:-translate-y-1 lg:bottom-6"><ArrowUp /></button>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-champagne bg-ivory pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-[11px] shadow lg:hidden">
         {bottom.map(([to, label, Icon]) => <NavLink key={to} to={to} className={({ isActive }) => `flex flex-col items-center ${isActive ? "text-[#a8691c]" : ""}`}><Icon size={22} />{label}</NavLink>)}

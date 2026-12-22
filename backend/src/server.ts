@@ -8,14 +8,15 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { PrismaClient } from "@prisma/client";
-import { catalog } from "./catalog";
-import { orders } from "./orders";
+import { catalog } from "./catalog.js";
+import { orders } from "./orders.js";
 
 const secret = process.env.JWT_SECRET;
 if (!secret || secret.length < 32) throw new Error("JWT_SECRET needs 32+ characters in .env");
 
 const db = new PrismaClient();
 const app = express();
+app.set("trust proxy", 1); // Vercel runs the app behind a proxy
 app.use(helmet(), cors({ origin: process.env.CLIENT_URL, credentials: true }), express.json({ limit: "100kb" }), cookieParser());
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 });
 

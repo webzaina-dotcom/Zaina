@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Shell } from "../../components/Shop";
 import { api } from "../../services/api";
 import { inr, useProducts, useStored } from "../../services/store";
@@ -10,6 +10,17 @@ const box = "w-full border border-champagne bg-white p-3";
 export default function OrderPage() {
   const [params] = useSearchParams();
   const single = params.get("product");
+  const navigate = useNavigate();
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    api<{ id: string } | null>("/auth/me")
+      .then((me) => {
+        if (me) return setAllowed(true);
+        const next = single ? `/order?product=${single}` : "/order";
+        navigate(`/login?next=${encodeURIComponent(next)}`, { replace: true });
+      })
+      .catch((e: Error) => setError(e.message));
+  }, [single]);
   const { products, error: loadError } = useProducts();
   const [cart, setCart] = useStored<Record<string, number>>("zaina-cart", {});
   const [qty, setQty] = useState(1);
@@ -36,6 +47,8 @@ export default function OrderPage() {
       setBusy(false);
     }
   };
+
+  if (!allowed) return <Shell><p role="status">{error || "Checking your login…"}</p></Shell>;
 
   if (result) return (
     <Shell>

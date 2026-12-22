@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -21,6 +21,10 @@ type Values = { name: string; mobile: string; email: string; password: string; c
 export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   const isRegister = mode === "register";
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const requested = params.get("next") ?? "";
+  const next = requested.startsWith("/") && !requested.startsWith("//") ? requested : "/home";
+  const query = requested ? `?next=${encodeURIComponent(next)}` : "";
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const { register: field, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({
@@ -31,7 +35,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
     setError("");
     try {
       await api(`/auth/${mode}`, values);
-      navigate("/home");
+      navigate(next);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -63,7 +67,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           {isSubmitting ? "Please wait…" : isRegister ? "Register" : "Login"}
         </button>
         <p className="text-center text-sm">
-          <Link to={isRegister ? "/login" : "/register"} className="underline">
+          <Link to={(isRegister ? "/login" : "/register") + query} className="underline">
             {isRegister ? "Already registered? Login" : "New here? Register"}
           </Link>
           {" or "}

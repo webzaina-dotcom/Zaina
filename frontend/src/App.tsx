@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import IntroAnimation from "./components/IntroAnimation";
-import LandingPage from "./pages/Landing/LandingPage";
 import AuthPage from "./pages/Auth/AuthPage";
 import AdminLogin from "./pages/Admin/AdminLogin";
 import AdminPage from "./pages/Admin/AdminPage";
@@ -20,6 +19,8 @@ function seenIntro() {
 
 export default function App() {
   const reduced = useReducedMotion();
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   const [intro, setIntro] = useState(() => !seenIntro());
 
   const finish = () => {
@@ -33,7 +34,7 @@ export default function App() {
       <AnimatePresence>{showIntro && <IntroAnimation key="intro" onDone={finish} />}</AnimatePresence>
       {!showIntro && (
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/products" element={<ProductsPage />} />
@@ -53,7 +54,7 @@ export default function App() {
           <Route path="/home" element={<HomePage />} />
           <Route path="/login" element={<AuthPage key="login" mode="login" />} />
           <Route path="/register" element={<AuthPage key="register" mode="register" />} />
-          <Route path="*" element={<LandingPage />} />
+          <Route path="*" element={<HomePage />} />
         </Routes>
       )}
     </>

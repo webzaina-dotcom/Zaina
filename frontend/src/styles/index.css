@@ -37,3 +37,12 @@ svg.lucide { stroke-width: 1.4; }
 .marquee:hover { animation-play-state: paused; }
 @keyframes slide { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+::selection { background: #7c1f3d; color: #fff; }
+header { box-shadow: 0 8px 24px -18px #6d1830; }
+.page-in { animation: page-in .7s ease both; }
+@keyframes page-in { from { opacity: 0; } }
+.card { position: relative; }
+.card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 40%, #ffffff40 50%, transparent 60%) 130% 0 / 300% 100% no-repeat; transition: background-position .9s; }
+.card:hover::after { background-position: -30% 0; }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
