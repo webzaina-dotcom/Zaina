@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gold: #c69a42;
+  --color-navy: #102b55;
+  --color-ivory: #fff8ec;
+  --color-champagne: #ead8b2;
+  --color-rose: #c85a78;
+  --color-ink: #29231e;
+  --font-head: "DM Serif Display", Georgia, serif;
+  --font-display: "DM Sans", sans-serif;
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --font-script: "Great Vibes", cursive;
+}
+
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+
+/* saree zari border */
+.zari {
+  height: 18px;
+  background:
+    radial-gradient(circle, #f3d68a 3px, transparent 4px) 0 50% / 18px 18px,
+    linear-gradient(#c69a42 2px, #8e2446 2px 16px, #c69a42 16px);
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* premium polish */
+h1, h2 { font-family: var(--font-head); }
+svg.lucide { stroke-width: 1.4; }
+.btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 999px; padding: 1rem 2rem; font-size: .9rem; color: #fff; background: linear-gradient(110deg, #8a5314 30%, #d9a247 50%, #8a5314 70%) 100% 0 / 250% 100%; box-shadow: 0 10px 24px -10px #8a5314; transition: background-position .7s, transform .3s; }
+.btn:hover { background-position: 0 0; transform: translateY(-3px); }
+.card { transition: transform .4s, box-shadow .4s; }
+.card:hover { transform: translateY(-8px); box-shadow: 0 24px 40px -24px #6d1830; }
+.marquee { display: flex; width: max-content; animation: slide 30s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
