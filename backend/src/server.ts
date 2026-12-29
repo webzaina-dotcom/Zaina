@@ -9,6 +9,8 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { PrismaClient } from "@prisma/client";
 import { catalog } from "./catalog.js";
+import { extra } from "./extra.js";
+import { more } from "./more.js";
 import { orders } from "./orders.js";
 
 const secret = process.env.JWT_SECRET;
@@ -17,7 +19,7 @@ if (!secret || secret.length < 32) throw new Error("JWT_SECRET needs 32+ charact
 const db = new PrismaClient();
 const app = express();
 app.set("trust proxy", 1); // Vercel runs the app behind a proxy
-app.use(helmet(), cors({ origin: process.env.CLIENT_URL, credentials: true }), express.json({ limit: "100kb" }), cookieParser());
+app.use(helmet(), cors({ origin: process.env.CLIENT_URL, credentials: true }), express.json({ limit: "1mb", verify: (req, _res, buf) => { (req as { raw?: Buffer }).raw = buf; } }), cookieParser());
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 });
 
 const credentials = z.object({ email: z.string().email().toLowerCase(), password: z.string().min(8).max(72) });
@@ -31,6 +33,8 @@ function signIn(res: Response, id: string) {
 
 app.use("/api", catalog(db, secret));
 app.use("/api", orders(db, secret));
+app.use("/api", extra(db, secret));
+app.use("/api", more(db, secret));
 app.get("/api/health", (_req, res) => { res.json({ ok: true }); });
 
 app.post("/api/auth/register", limiter, async (req, res) => {
@@ -55,6 +59,7 @@ app.post("/api/auth/login", limiter, async (req, res) => {
       res.status(401).json({ error: "Wrong email or password" }); return;
     }
     signIn(res, user.id);
+    if (user.role === "CUSTOMER") await db.event.create({ data: { type: "LOGIN", visitor: user.id, userId: user.id } }).catch(console.error);
     res.json({ id: user.id, name: user.name });
   } catch {
     res.status(500).json({ error: "Login failed. Try again." });

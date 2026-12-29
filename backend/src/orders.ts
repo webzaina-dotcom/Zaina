@@ -7,6 +7,7 @@ import { z } from "zod";
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const order = z.object({
+  coupon: z.string().max(20).optional(),
   customer: z.object({
     name: text(2, 80), mobile: z.string().regex(/^[6-9]\d{9}$/), email: z.string().email(),
     address: text(8, 300), city: text(2, 60), state: text(2, 60),
@@ -17,7 +18,7 @@ const order = z.object({
 
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-async function sendEmail(to: string, subject: string, body: string) {
+export async function sendEmail(to: string, subject: string, body: string) {
   const { SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_USER || !SMTP_PASS) return false;
   const mail = nodemailer.createTransport({ service: "gmail", auth: { user: SMTP_USER, pass: SMTP_PASS } });
@@ -48,7 +49,7 @@ export function orders(db: PrismaClient, secret: string) {
   router.post("/orders", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 }), async (req, res) => {
     const body = order.safeParse(req.body);
     if (!body.success) { res.status(400).json({ error: "Check your delivery details" }); return; }
-    const { customer, items } = body.data;
+    const { customer, items, coupon } = body.data;
 
     let userId: string | undefined;
     try { userId = (jwt.verify(req.cookies.token, secret) as { id: string }).id; } catch { /* not logged in */ }
@@ -68,8 +69,13 @@ export function orders(db: PrismaClient, secret: string) {
           total += Number(p.price) * item.quantity;
           lines.push({ ...item, price: Number(p.price), name: p.name, category: p.category.name });
         }
+        if (coupon) {
+          const c = await tx.coupon.findFirst({ where: { code: coupon, active: true } });
+          if (!c) throw new Error("COUPON");
+          total = Math.round(total * (100 - c.percent)) / 100;
+        }
         const created = await tx.order.create({
-          data: { userId, customer, total, items: { create: lines.map(({ productId, quantity, price }) => ({ productId, quantity, price })) } },
+          data: { userId, customer, total, coupon, items: { create: lines.map(({ productId, quantity, price }) => ({ productId, quantity, price })) } },
         });
         return { created, lines, total };
       });
@@ -95,10 +101,11 @@ export function orders(db: PrismaClient, secret: string) {
 
       const number = process.env.ADMIN_WHATSAPP;
       res.status(201).json({
-        id, emailed: sent[1],
+        id, orderId: saved.created.id, emailed: sent[1],
         whatsappLink: !sent[2] && number ? `https://wa.me/${number}?text=${encodeURIComponent(summary)}` : null,
       });
     } catch (e) {
+      if ((e as Error).message === "COUPON") { res.status(409).json({ error: "That coupon is no longer valid" }); return; }
       if ((e as Error).message === "STOCK") { res.status(409).json({ error: "An item no longer has enough stock. Check your cart." }); return; }
       console.error(e);
       res.status(500).json({ error: "Could not place the order. Try again." });
@@ -110,7 +117,7 @@ export function orders(db: PrismaClient, secret: string) {
       return await db.user.findUnique({ where: { id } });
     } catch { return null; }
   }
-  const include = { items: { include: { product: { select: { name: true } } } } };
+  const include = { items: { include: { product: { select: { name: true, images: true } } } } };
   const orderBy = { createdAt: "desc" } as const;
 
   router.get("/my-orders", async (req, res) => {
@@ -140,6 +147,7 @@ export function orders(db: PrismaClient, secret: string) {
         const items = await tx.orderItem.findMany({ where: { orderId: req.params.id } });
         for (const i of items) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.quantity } } });
       });
+      db.order.findUnique({ where: { id: req.params.id } }).then((o) => o && sendEmail((o.customer as { email: string }).email, `ZAINA order #${o.number}: ${o.status}`, `Your order is now ${o.status}.\nTotal: Rs.${o.total}`)).catch(console.error);
       res.status(204).end();
     } catch (e) {
       console.error(e);

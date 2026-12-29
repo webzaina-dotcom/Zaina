@@ -1,40 +1,41 @@
 import { Link } from "react-router-dom";
+import { Heart, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Shell } from "../../components/Shop";
 import { inr, useProducts, useStored } from "../../services/store";
 
 export default function SavedPage({ type }: { type: "cart" | "wishlist" }) {
-  const { products, error } = useProducts();
-  const [wishlist, setWishlist] = useStored<string[]>("zaina-wishlist", []);
+  const { products } = useProducts();
   const [cart, setCart] = useStored<Record<string, number>>("zaina-cart", {});
+  const [wish, setWish] = useStored<string[]>("zaina-wishlist", []);
   const isCart = type === "cart";
-  const items = (products ?? []).filter((p) => (isCart ? p.id in cart : wishlist.includes(p.id)));
-  const qty = (id: string, stock: number) => Math.min(cart[id] ?? 0, stock);
-  const total = items.reduce((sum, p) => sum + Number(p.price) * qty(p.id, p.stock), 0);
-
-  const remove = (id: string) => {
-    if (!isCart) return setWishlist(wishlist.filter((w) => w !== id));
-    const { [id]: _removed, ...rest } = cart;
-    setCart(rest);
-  };
-
+  const items = (products ?? []).filter((p) => (isCart ? p.id in cart : wish.includes(p.id)));
+  const total = items.reduce((s, p) => s + Number(p.price) * (cart[p.id] ?? 0), 0);
+  const remove = (id: string) => { if (!isCart) return setWish(wish.filter((w) => w !== id)); const next = { ...cart }; delete next[id]; setCart(next); };
   return (
     <Shell>
-      <h1 className="font-head text-4xl text-navy">{isCart ? "Your cart" : "Your wishlist"}</h1>
-      {error && <p role="alert" className="mt-6 text-rose">{error}</p>}
-      {products && !items.length && <p className="mt-6">Nothing here yet. <Link to="/products" className="underline">Browse sarees</Link></p>}
-      {items.map((p) => (
-        <div key={p.id} className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-gold pt-4">
-          <Link to={`/products/${p.id}`} className="font-head text-xl">{p.name}</Link>
-          {isCart && (p.stock === 0 ? <span className="text-rose">Out of stock</span> : (
-            <input aria-label={`Quantity of ${p.name}`} type="number" min="1" max={p.stock} value={qty(p.id, p.stock)}
-              onChange={(e) => setCart({ ...cart, [p.id]: Math.max(1, Math.min(p.stock, Math.floor(Number(e.target.value)))) })} className="w-20 border border-champagne bg-white p-2" />
-          ))}
-          <span>{inr(Number(p.price))}</span>
-          <button onClick={() => remove(p.id)} className="underline">Remove</button>
+      <h1 className="mb-8 flex items-center gap-3 text-4xl text-navy">{isCart ? <ShoppingBag /> : <Heart />}{isCart ? "Your Bag" : "Your Wishlist"}</h1>
+      {!items.length ? <div className="rounded-[2rem] border-2 border-dashed border-gold p-16 text-center"><p>Nothing here yet.</p><Link to="/collections" className="btn mt-5">Browse sarees</Link></div> : (
+        <div className={isCart ? "grid items-start gap-8 lg:grid-cols-[2fr_1fr]" : ""}>
+          <div className="space-y-4">
+            {items.map((p) => (
+              <div key={p.id} className="page-in flex gap-4 rounded-3xl bg-white p-4 shadow-lg">
+                <Link to={`/products/${p.id}`}><img src={p.images[0]} alt={p.name} className="h-32 w-24 rounded-2xl object-cover" /></Link>
+                <div className="flex-1"><h2 className="text-xl">{p.name}</h2><p className="font-semibold text-[#7c1f3d]">{inr(Number(p.price))}</p>
+                  <div className="mt-3 flex items-center gap-3">
+                    {isCart ? <>
+                      <button aria-label="Less" className="icon-btn" onClick={() => cart[p.id] > 1 ? setCart({ ...cart, [p.id]: cart[p.id] - 1 }) : remove(p.id)}><Minus size={14} /></button>
+                      <b>{cart[p.id]}</b>
+                      <button aria-label="More" className="icon-btn" disabled={cart[p.id] >= p.stock} onClick={() => setCart({ ...cart, [p.id]: cart[p.id] + 1 })}><Plus size={14} /></button>
+                    </> : <button className="btn" disabled={(cart[p.id] ?? 0) >= p.stock} onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })}>{p.stock ? "Add to cart" : "Out of stock"}</button>}
+                    <button aria-label="Remove" className="icon-btn ml-auto" onClick={() => remove(p.id)}><Trash2 size={15} /></button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {isCart && <aside className="sticky top-28 rounded-3xl bg-navy p-6 text-white"><p>Order total</p><p className="my-3 text-4xl font-bold">{inr(total)}</p><Link to="/order" className="btn w-full justify-center">Checkout</Link></aside>}
         </div>
-      ))}
-      {isCart && items.length > 0 && <p className="mt-8 text-right font-head text-2xl">Total: {inr(total)}</p>}
-      {isCart && total > 0 && <Link to="/order" className="mt-4 ml-auto block w-fit bg-navy px-8 py-4 text-ivory">Checkout</Link>}
+      )}
     </Shell>
   );
 }

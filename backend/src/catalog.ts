@@ -10,7 +10,7 @@ const product = z.object({
   price: z.coerce.number().positive().max(9999999),
   stock: z.coerce.number().int().min(0),
   categoryId: z.string().min(1),
-  images: z.array(z.string().max(500)).max(8),
+  images: z.array(z.string().max(600000)).max(8),
 });
 
 export function catalog(db: PrismaClient, secret: string) {

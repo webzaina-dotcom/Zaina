@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Heart, LayoutGrid, List, ShoppingCart, SlidersHorizontal } from "lucide-react";
 import { Photo, Shell } from "../../components/Shop";
+import { AdminTools } from "../../components/AdminTools";
 import { inr, useProducts, useStored } from "../../services/store";
 import { img } from "../../config/site";
 
@@ -30,9 +31,9 @@ export default function ProductsPage() {
       <section className="bg-[#f6d3d0] bg-cover bg-right px-6 py-14 md:px-32" style={{ backgroundImage: `url(${img.banner})` }}>
         <p className="text-xs font-semibold tracking-widest">PREMIUM INDIAN SAREES</p>
         <h1 className="py-2 font-head text-6xl text-[#06172e]">Our Collections</h1>
-        <p className="font-script text-3xl text-[#a8691c]">Discover Timeless Elegance</p>
+        <p className="font-script text-3xl text-[#7c1f3d]">Discover Timeless Elegance</p>
       </section>
-      <div className="bg-linear-to-b from-[#f7dcd8] to-[#efd3b5]"><div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[230px_1fr]">
+      <div className="bg-linear-to-b from-[#f7dcd8] to-[#efd3b5]"><div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[280px_1fr]">
         <aside className="h-fit overflow-hidden rounded-2xl border border-gold bg-white text-sm shadow-xl shadow-[#6d1830]/10">
           <h2 className="flex items-center gap-2 bg-linear-to-r from-[#7c1f3d] to-[#06172e] p-4 text-xl text-white"><SlidersHorizontal size={20} />Refine</h2>
           <div className="space-y-2 p-3">
@@ -60,22 +61,23 @@ export default function ProductsPage() {
             <button aria-label="List view" aria-pressed={list} onClick={() => setList(true)}><List /></button>
           </div>
           {error && <p role="alert" className="mt-4 text-rose">{error}</p>}
-          <div className={`mt-6 grid gap-7 ${list ? "max-w-sm" : "grid-cols-2 lg:grid-cols-4"}`}>
+          <div className={`mt-6 grid gap-7 ${list ? "max-w-sm" : "grid-cols-2 lg:grid-cols-3"}`}>
             {items.slice((current - 1) * 12, current * 12).map((p) => (
-              <article key={p.id} className="relative card flex flex-col overflow-hidden rounded-2xl border-2 border-gold bg-[#06172e] text-white shadow-lg">
-                <Link to={`/products/${p.id}`} className="group block overflow-hidden border-b-4 border-gold"><Photo product={p} /></Link>
-                <button aria-label="Wishlist" onClick={() => setWish(wish.includes(p.id) ? wish.filter((w) => w !== p.id) : [...wish, p.id])} className="absolute top-3 right-3 rounded-full bg-white p-2">
-                  <Heart size={18} className={wish.includes(p.id) ? "fill-rose text-rose" : ""} /></button>
-                <div className="flex flex-1 flex-col p-4 text-center">
-                  <h3 className="font-head text-lg">{p.name}</h3>
-                  <p className="my-2 flex-1 text-lg font-semibold text-[#f0c36a]">{inr(Number(p.price))}</p>
-                  <button disabled={(cart[p.id] ?? 0) >= p.stock} onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })}
-                    className="flex w-full justify-center gap-2 rounded-full bg-[#f0c36a] py-2.5 text-xs font-semibold text-[#06172e] transition hover:bg-white disabled:opacity-50">
-                    <ShoppingCart size={15} />{p.stock === 0 ? "Out of stock" : "Add to Cart"}</button>
+              <article key={p.id} className="card group relative aspect-[3/4] overflow-hidden rounded-[2.5rem] text-white shadow-2xl">
+                <Link to={`/products/${p.id}`} aria-label={p.name}><img src={p.images[0]} alt={p.name} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-110" /></Link>
+                <button aria-label="Wishlist" aria-pressed={wish.includes(p.id)} onClick={() => setWish(wish.includes(p.id) ? wish.filter((w) => w !== p.id) : [...wish, p.id])} className="absolute top-4 right-4 z-10 grid size-12 place-items-center rounded-full bg-black/30 backdrop-blur">
+                  <Heart size={20} className={wish.includes(p.id) ? "fill-rose text-rose" : ""} /></button>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black via-black/70 to-transparent p-5 pt-20 [&_button]:pointer-events-auto">
+                  <h3 className="text-2xl font-semibold">{p.name}</h3>
+                  <p className="text-sm">{p.category.name} · {inr(Number(p.price))}</p>
+                  <button disabled={(cart[p.id] ?? 0) >= p.stock} onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })} className="mt-3 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold text-navy disabled:opacity-60">
+                    <ShoppingCart size={15} />{p.stock === 0 ? "Out of stock" : "Add to cart"}</button>
+                  <AdminTools product={p} />
                 </div>
               </article>
             ))}
           </div>
+          <AdminTools />
           <div className="mt-6 flex justify-center gap-2">
             {Array.from({ length: pages }, (_, i) => <button key={i} onClick={() => setPage(i + 1)} className={`size-9 rounded-full border ${current === i + 1 ? "bg-[#06172e] text-white" : ""}`}>{i + 1}</button>)}
           </div>

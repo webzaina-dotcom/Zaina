@@ -35,7 +35,8 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
     setError("");
     try {
       await api(`/auth/${mode}`, values);
-      navigate(next);
+      const me = await api<{ role: string } | null>("/auth/me");
+      navigate(me && me.role !== "CUSTOMER" ? "/admin/monitor" : next);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -50,8 +51,9 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   );
 
   return (
-    <main className="grid min-h-dvh md:grid-cols-2">
-      <aside className="hidden bg-champagne bg-cover bg-[position:70%_center] md:block" style={{ backgroundImage: "url(/assets/img/hero.jpg)" }} />
+    <main className="grid min-h-dvh place-items-center bg-linear-to-br from-[#4a1745] via-[#7c1f3d] to-navy p-4">
+    <div className="page-in grid w-full max-w-4xl overflow-hidden rounded-[2.5rem] bg-ivory shadow-2xl md:grid-cols-2">
+      <aside className="hidden rounded-r-[12rem] bg-champagne bg-cover bg-[position:70%_center] md:block" style={{ backgroundImage: "url(/assets/img/hero.jpg)" }} />
       <form onSubmit={submit} noValidate className="m-auto w-full max-w-md space-y-4 p-6">
         <h1 className="font-head text-4xl text-navy">{isRegister ? "Create your account" : "Welcome back"}</h1>
         {isRegister && input("name", "Full name")}
@@ -74,6 +76,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           <Link to="/home" className="underline">continue as guest</Link>
         </p>
       </form>
+    </div>
     </main>
   );
 }

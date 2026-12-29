@@ -27,6 +27,8 @@ model User {
   name         String
   email        String   @unique
   mobile       String?
+  address      String?
+  photo        String?
   passwordHash String?
   role         Role     @default(CUSTOMER)
   createdAt    DateTime @default(now())
@@ -56,6 +58,10 @@ model Product {
 }
 
 model Order {
+  paid           Boolean @default(false)
+  coupon         String?
+  paymentOrderId String?
+  paymentId      String?
   id        String      @id @default(cuid())
   number    Int         @unique @default(autoincrement())
   userId    String?
@@ -75,4 +81,33 @@ model OrderItem {
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int
   price     Decimal @db.Decimal(10, 2)
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  type      String
+  visitor   String
+  userId    String?
+  productId String?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}
+
+model Coupon {
+  code    String  @id
+  percent Int
+  active  Boolean @default(true)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  productId String
+  rating    Int
+  text      String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
 }
