@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Flower2, Gem, Sparkles, Gift } from "lucide-react";
 import { api } from "../../services/api";
 
 const login = z.object({
@@ -35,8 +35,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
     setError("");
     try {
       await api(`/auth/${mode}`, values);
-      const me = await api<{ role: string } | null>("/auth/me");
-      navigate(me && me.role !== "CUSTOMER" ? "/admin/monitor" : next);
+      navigate(next.startsWith("/account") ? "/home" : next, { replace: true });
     } catch (e) {
       setError((e as Error).message);
     }
@@ -45,17 +44,23 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
   const input = (name: keyof Values, label: string, type = "text") => (
     <label className="block">
       <span className="text-sm">{label}</span>
-      <input {...field(name)} type={type} className="mt-1 w-full border border-champagne bg-white px-4 py-3 focus:border-gold" />
+      <input {...field(name)} type={type} className="mt-1 w-full border-b-2 border-gray-200 bg-transparent py-2 transition focus:border-current focus:outline-none" />
       {errors[name] && <span className="text-sm text-rose">{errors[name]?.message}</span>}
     </label>
   );
 
+  const Big = isRegister ? Gift : Flower2;
   return (
-    <main className="grid min-h-dvh place-items-center bg-linear-to-br from-[#4a1745] via-[#7c1f3d] to-navy p-4">
-    <div className="page-in grid w-full max-w-4xl overflow-hidden rounded-[2.5rem] bg-ivory shadow-2xl md:grid-cols-2">
-      <aside className="hidden rounded-r-[12rem] bg-champagne bg-cover bg-[position:70%_center] md:block" style={{ backgroundImage: "url(/assets/img/hero.jpg)" }} />
-      <form onSubmit={submit} noValidate className="m-auto w-full max-w-md space-y-4 p-6">
-        <h1 className="font-head text-4xl text-navy">{isRegister ? "Create your account" : "Welcome back"}</h1>
+    <main className={`grid min-h-dvh place-items-center p-4 ${isRegister ? "bg-[#f3e1d8]" : "bg-[#6f7d78]"}`}>
+    <div className="page-in grid w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl md:grid-cols-2">
+      <aside className={`hidden place-content-center justify-items-center gap-6 p-10 text-center text-white md:grid ${isRegister ? "order-last bg-[#b4533c]" : "bg-[#8fb5a5]"}`}
+        style={{ backgroundImage: "radial-gradient(#ffffff55 1.5px, transparent 1.5px)", backgroundSize: isRegister ? "18px 18px" : "26px 26px" }}>
+        <div className="flex gap-6"><Sparkles size={34} /><Big size={150} /><Gem size={34} /></div>
+        <p className="font-script text-4xl">{isRegister ? "Join the ZAINA family" : "Draped in elegance"}</p>
+      </aside>
+      <form onSubmit={submit} noValidate className={`m-auto w-full max-w-md space-y-4 p-8 ${isRegister ? "text-[#8a3a28]" : "text-[#3f6b59]"}`}>
+        <img src="/assets/zaina-emblem.png" alt="ZAINA by Sara" className="mx-auto size-40 object-contain" />
+        <h1 className="text-center !font-sans text-xl">{isRegister ? "Create your account" : "Welcome back"}</h1>
         {isRegister && input("name", "Full name")}
         {input("email", "Email", "email")}
         {isRegister && input("mobile", "Mobile number", "tel")}
@@ -65,7 +70,7 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
           {show ? <EyeOff size={16} /> : <Eye size={16} />} {show ? "Hide password" : "Show password"}
         </button>
         {error && <p role="alert" className="text-rose">{error}</p>}
-        <button disabled={isSubmitting} className="btn w-full justify-center disabled:opacity-60">
+        <button disabled={isSubmitting} className={`w-full rounded-full py-3 font-semibold text-white disabled:opacity-60 ${isRegister ? "bg-[#b4533c]" : "bg-[#4f7d6a]"}`}>
           {isSubmitting ? "Please wait…" : isRegister ? "Register" : "Login"}
         </button>
         <p className="text-center text-sm">

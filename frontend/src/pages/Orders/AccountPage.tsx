@@ -24,25 +24,31 @@ export default function AccountPage() {
     try { await api("/profile", { ...Object.fromEntries(new FormData(e.currentTarget)), photo: me.photo ?? "" }, "PUT"); setNote("Profile saved"); }
     catch (err) { setNote((err as Error).message); }
   };
-  const box = "w-full rounded-xl border border-champagne bg-ivory p-3";
+  const box = "mt-2 block w-full rounded-xl bg-gray-50 p-3 text-sm font-normal normal-case tracking-normal text-ink";
   return (
     <Shell>
-      <div className="grid items-start gap-8 lg:grid-cols-[320px_1fr]">
-        <form onSubmit={save} className="space-y-3 rounded-[2rem] bg-white p-6 text-center shadow-xl">
-          <label className="relative mx-auto block size-32 cursor-pointer overflow-hidden rounded-full border-4 border-gold bg-champagne">
-            {me.photo ? <img src={me.photo} alt="Profile" className="size-full object-cover" /> : <Camera className="m-auto mt-11" />}
-            <input type="file" accept="image/*" aria-label="Profile photo" className="hidden" onChange={(e) => e.target.files?.[0] && shrink(e.target.files[0], 300).then((photo) => setMe({ ...me, photo }))} />
-          </label>
-          <input name="name" required minLength={2} defaultValue={me.name} aria-label="Name" className={box} />
-          <input value={me.email} readOnly aria-label="Email" className={box} />
-          <input name="mobile" pattern="[6-9][0-9]{9}" defaultValue={me.mobile ?? ""} placeholder="Phone number" aria-label="Phone" className={box} />
-          <textarea name="address" maxLength={300} defaultValue={me.address ?? ""} placeholder="Address" aria-label="Address" className={box} />
-          <button className="btn w-full justify-center">Save profile</button>
-          {note && <p role="status" className="text-sm">{note}</p>}
-          <button type="button" className="text-sm underline" onClick={() => api("/auth/logout", undefined, "POST").then(() => window.location.assign("/login"))}>Logout</button>
+      <div className="mx-auto max-w-5xl space-y-8">
+        <form onSubmit={save} className="overflow-hidden rounded-3xl bg-white shadow-xl">
+          <div className="h-32 bg-linear-to-r from-[#4a1745] via-[#b4607a] to-champagne" />
+          <div className="flex flex-wrap items-center gap-5 px-8">
+            <label className="relative -mt-12 grid size-28 cursor-pointer place-items-center overflow-hidden rounded-full border-4 border-white bg-champagne shadow-lg">
+              {me.photo ? <img src={me.photo} alt="Profile" className="size-full object-cover" /> : <Camera />}
+              <input type="file" accept="image/*" aria-label="Profile photo" className="hidden" onChange={(e) => e.target.files?.[0] && shrink(e.target.files[0], 300).then((photo) => setMe({ ...me, photo }))} />
+            </label>
+            <div className="mr-auto py-3"><p className="text-xl font-semibold text-navy">{me.name}</p><p className="text-sm text-navy/60">{me.email}</p></div>
+            <button type="button" className="rounded-full border border-red-300 px-5 py-2 text-sm text-red-700" onClick={() => api("/auth/logout", undefined, "POST").then(() => window.location.assign("/login"))}>Logout</button>
+          </div>
+          <div className="grid gap-5 p-8 md:grid-cols-2">
+            <label className="text-xs font-semibold uppercase tracking-widest text-navy/60">Full name<input name="name" required minLength={2} defaultValue={me.name} className={box} /></label>
+            <label className="text-xs font-semibold uppercase tracking-widest text-navy/60">Email<input value={me.email} readOnly className={box} /></label>
+            <label className="text-xs font-semibold uppercase tracking-widest text-navy/60">Phone<input name="mobile" pattern="[6-9][0-9]{9}" defaultValue={me.mobile ?? ""} className={box} /></label>
+            <label className="text-xs font-semibold uppercase tracking-widest text-navy/60">Address<textarea name="address" rows={1} maxLength={300} defaultValue={me.address ?? ""} className={box} /></label>
+            <button className="btn justify-center md:col-span-2 md:justify-self-end">Save profile</button>
+            {note && <p role="status" className="text-sm">{note}</p>}
+          </div>
         </form>
         <div className="space-y-5">
-          <h1 className="text-4xl text-navy">My Orders</h1>
+          <h1 className="!font-sans text-2xl font-semibold text-navy">My Orders</h1>
           {!orders.length && <p>No orders yet. <Link to="/collections" className="underline">Start shopping</Link></p>}
           {orders.map((o) => {
             const at = steps.indexOf(o.status);

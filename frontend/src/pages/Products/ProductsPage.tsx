@@ -1,3 +1,4 @@
+import { useSiteImage } from "../../components/SiteImage";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Heart, LayoutGrid, List, ShoppingCart, SlidersHorizontal } from "lucide-react";
@@ -9,6 +10,7 @@ import { img } from "../../config/site";
 const ranges = [["All prices", 0, Infinity], ["Under ₹2,000", 0, 1999], ["₹2,000 – ₹4,000", 2000, 4000], ["₹4,000 – ₹6,000", 4001, 6000], ["Above ₹6,000", 6001, Infinity]] as const;
 
 export default function ProductsPage() {
+  const [banner, bannerButton] = useSiteImage("banner");
   const { products, error } = useProducts();
   const [params, setParams] = useSearchParams();
   const category = params.get("category") ?? "";
@@ -28,14 +30,16 @@ export default function ProductsPage() {
 
   return (
     <Shell full>
-      <section className="bg-[#f6d3d0] bg-cover bg-right px-6 py-14 md:px-32" style={{ backgroundImage: `url(${img.banner})` }}>
+      <section className="relative bg-[#f6d3d0] bg-cover bg-right px-6 py-20 md:px-32 md:py-28" style={{ backgroundImage: `url(${banner})` }}>
+        {bannerButton}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-[#f7dcd8] to-transparent" />
         <p className="text-xs font-semibold tracking-widest">PREMIUM INDIAN SAREES</p>
         <h1 className="py-2 font-head text-6xl text-[#06172e]">Our Collections</h1>
         <p className="font-script text-3xl text-[#7c1f3d]">Discover Timeless Elegance</p>
       </section>
       <div className="bg-linear-to-b from-[#f7dcd8] to-[#efd3b5]"><div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[280px_1fr]">
-        <aside className="h-fit overflow-hidden rounded-2xl border border-gold bg-white text-sm shadow-xl shadow-[#6d1830]/10">
-          <h2 className="flex items-center gap-2 bg-linear-to-r from-[#7c1f3d] to-[#06172e] p-4 text-xl text-white"><SlidersHorizontal size={20} />Refine</h2>
+        <aside className="h-fit overflow-hidden rounded-3xl bg-white/80 text-[13px] font-medium shadow-xl backdrop-blur">
+          <h2 className="flex items-center gap-2 border-b border-champagne p-5 !font-sans text-sm font-semibold uppercase tracking-[0.25em] text-[#7c1f3d]"><SlidersHorizontal size={20} />Refine</h2>
           <div className="space-y-2 p-3">
             {[...new Set(products?.map((p) => p.category.name))].map((n) => (
               <button key={n} onClick={() => { setParams({ category: n }); setPage(1); }}
@@ -43,7 +47,7 @@ export default function ProductsPage() {
                 <img src={products?.find((p) => p.category.name === n)?.images[0] ?? "/assets/img/p1.jpg"} alt="" className="size-10 rounded-full border border-gold object-cover" />{n}
               </button>
             ))}
-            <h3 className="border-t border-champagne pt-4 font-head text-lg">Price range</h3>
+            <h3 className="border-t border-champagne pt-4 text-xs font-semibold uppercase tracking-[0.2em] text-navy/60">Price range</h3>
             {ranges.map(([label], i) => (
               <label key={label} className={`flex gap-2 rounded-lg px-3 py-2 ${range === i ? "bg-champagne/60 font-semibold" : ""}`}>
                 <input type="radio" className="accent-[#7c1f3d]" checked={range === i} onChange={() => { setRange(i); setPage(1); }} />{label}</label>
@@ -68,9 +72,9 @@ export default function ProductsPage() {
                 <button aria-label="Wishlist" aria-pressed={wish.includes(p.id)} onClick={() => setWish(wish.includes(p.id) ? wish.filter((w) => w !== p.id) : [...wish, p.id])} className="absolute top-4 right-4 z-10 grid size-12 place-items-center rounded-full bg-black/30 backdrop-blur">
                   <Heart size={20} className={wish.includes(p.id) ? "fill-rose text-rose" : ""} /></button>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black via-black/70 to-transparent p-5 pt-20 [&_button]:pointer-events-auto">
-                  <h3 className="text-2xl font-semibold">{p.name}</h3>
+                  <h3 className="text-lg font-medium leading-snug tracking-wide">{p.name}</h3>
                   <p className="text-sm">{p.category.name} · {inr(Number(p.price))}</p>
-                  <button disabled={(cart[p.id] ?? 0) >= p.stock} onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })} className="mt-3 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold text-navy disabled:opacity-60">
+                  <button disabled={(cart[p.id] ?? 0) >= p.stock} onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })} className="mt-3 flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2 text-xs font-semibold text-white disabled:opacity-60">
                     <ShoppingCart size={15} />{p.stock === 0 ? "Out of stock" : "Add to cart"}</button>
                   <AdminTools product={p} />
                 </div>

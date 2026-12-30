@@ -1,3 +1,4 @@
+import { useSiteImage } from "../../components/SiteImage";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Gem, Gift, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
@@ -18,6 +19,7 @@ const Title = ({ text, sub }: { text: string; sub: string }) => (
 );
 
 export default function HomePage() {
+  const [hero, heroButton] = useSiteImage("hero");
   const { products } = useProducts();
   const [names, setNames] = useState<string[]>([]);
   useEffect(() => { api<{ name: string }[]>("/categories").then((c) => setNames(c.map((x) => x.name))).catch(() => {}); }, []);
@@ -28,7 +30,7 @@ export default function HomePage() {
 
   return (
     <Shell full>
-      <section className="grid bg-linear-to-r from-[#fbf1df] to-[#efd9b4] md:min-h-[560px] md:grid-cols-2">
+      <section className="relative grid bg-linear-to-r from-[#fbf1df] to-[#efd9b4] md:min-h-[560px] md:grid-cols-2">
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9 }} className="flex flex-col items-start justify-center gap-5 px-6 py-14 md:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <p className="text-xs font-semibold tracking-[0.3em] text-[#7c1f3d]">WELCOME TO ZAINA BY SARA</p>
           <h1 className="text-5xl leading-tight text-navy lg:text-7xl">Elegance Woven<br />in <em className="text-[#7c1f3d]">Every</em> Thread</h1>
@@ -38,7 +40,8 @@ export default function HomePage() {
             <Link to="/products" className="inline-flex items-center gap-2 rounded-full border border-[#7c1f3d] px-8 py-4 text-sm transition hover:bg-white">Shop Now <ShoppingBag size={18} /></Link>
           </div>
         </motion.div>
-        <img src={img.hero} alt="Model wearing a silk saree" className="h-full max-h-[640px] w-full object-cover" />
+        <div className="relative">{heroButton}<div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-[#f5e5ca] to-transparent md:inset-y-0 md:right-auto md:h-auto md:w-2/5 md:bg-linear-to-r md:via-[#f5e5ca]/60" /><img src={hero} alt="Model wearing a silk saree" className="h-full max-h-[640px] w-full object-cover" /></div>
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-ivory to-transparent" />
       </section>
 
       <motion.section {...reveal} className="mx-auto max-w-7xl px-4 py-16 md:px-8">
@@ -57,7 +60,6 @@ export default function HomePage() {
 
       <motion.section {...reveal} className="mx-auto max-w-7xl px-4 pb-16 md:px-8">
         <Title text="New Arrivals" sub="Be the first to own our latest designs" />
-        <AdminTools />
         {!products?.length ? <p className="text-center">New sarees are coming soon.</p> : (
           <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
             {products.slice(0, 4).map((p) => (
@@ -69,6 +71,7 @@ export default function HomePage() {
             ))}
           </div>
         )}
+        <div className="mt-6"><AdminTools /></div>
       </motion.section>
 
       <section className="bg-navy text-white"><div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4">

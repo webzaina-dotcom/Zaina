@@ -59,5 +59,11 @@ export function catalog(db: PrismaClient, secret: string) {
     await db.product.delete({ where: { id: req.params.id } });
     res.status(204).end();
   }));
+  router.get("/site-images/:key", handle(async (req, res) => res.json(await db.siteImage.findUnique({ where: { key: req.params.key } }))));
+  router.put("/site-images/:key", admin, handle(async (req, res) => {
+    const key = z.enum(["hero", "banner", "story"]).parse(req.params.key);
+    const { data } = z.object({ data: z.string().startsWith("data:image/").max(900000) }).parse(req.body);
+    res.json(await db.siteImage.upsert({ where: { key }, update: { data }, create: { key, data } }));
+  }));
   return router;
 }

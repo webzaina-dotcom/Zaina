@@ -1,3 +1,4 @@
+import { useSiteImage } from "../../components/SiteImage";
 import { Link } from "react-router-dom";
 import { Gem, HandHeart, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
@@ -7,10 +8,11 @@ import { img } from "../../config/site";
 const items = [[Sparkles, "Our story", "ZAINA by Sara is a saree boutique celebrating Indian fashion and craftsmanship."], [Gem, "Our vision", "To make the saree feel personal, for daily wear and for life's big days."], [HandHeart, "Our promise", "Honest product details and careful personal service."]] as const;
 
 export default function AboutPage() {
+  const [story, storyButton] = useSiteImage("story");
   return (
     <Shell full>
       <section className="relative grid h-[420px] place-items-center text-center text-white">
-        <img src={img.story} alt="" className="absolute inset-0 size-full object-cover" /><div className="absolute inset-0 bg-navy/60" />
+        {storyButton}<img src={story} alt="" className="absolute inset-0 size-full object-cover" /><div className="absolute inset-0 bg-navy/60" />
         <div className="relative px-5"><p className="font-script text-4xl">Weaving Dreams</p><h1 className="text-5xl md:text-7xl">About ZAINA</h1></div>
       </section>
       <div className="mx-auto max-w-4xl space-y-8 px-5 py-16">

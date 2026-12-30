@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
+import { social } from "./config/site";
 import IntroAnimation from "./components/IntroAnimation";
 import AuthPage from "./pages/Auth/AuthPage";
 import MonitorPage from "./pages/Admin/MonitorPage";
@@ -66,6 +67,11 @@ export default function App() {
           <Route path="/register" element={<AuthPage key="register" mode="register" />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
+      )}
+      {!showIntro && ["/", "/home", "/collections", "/products"].includes(pathname) && (
+        <a href={`${social.whatsapp}?text=${encodeURIComponent("Hi Zaina")}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="fixed right-3 bottom-40 z-40 grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-xl transition hover:scale-110 print:hidden lg:bottom-24">
+          <img src="/assets/whatsapp.svg" alt="" className="size-8" />
+        </a>
       )}
     </>
   );

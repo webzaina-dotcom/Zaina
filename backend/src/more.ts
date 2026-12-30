@@ -43,19 +43,22 @@ export function more(db: PrismaClient, secret: string) {
 
   router.post("/admin/summary", async (req, res) => {
     if (!(await isAdmin(req.cookies.token))) { res.status(403).json({ error: "Admins only" }); return; }
-    const key = process.env.ANTHROPIC_API_KEY;
-    if (!key) { res.status(503).json({ error: "Add ANTHROPIC_API_KEY in backend/.env for AI summary" }); return; }
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) { res.status(503).json({ error: "Add GEMINI_API_KEY in backend/.env for AI summary" }); return; }
     try {
       // Product totals only: no customer names or emails are sent
       const { views, carts, sold, visitors, orderCount } = req.body ?? {};
-      const r = await fetch("https://api.anthropic.com/v1/messages", {
+      const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
-        headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 2000, messages: [{ role: "user", content: `Summarise this saree shop data in 4 short lines with 2 suggestions. Use only these numbers: ${JSON.stringify({ visitors, orderCount, views, carts, sold })}` }] }),
+        headers: { "x-goog-api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: `Summarise this saree shop data in 4 short lines with 2 suggestions. Use only these numbers: ${JSON.stringify({ visitors, orderCount, views, carts, sold })}` }] }] }),
       });
       if (!r.ok) throw new Error(await r.text());
-      const data = (await r.json()) as { content: { type: string; text?: string }[] };
-      res.json({ text: data.content.map((c) => c.text ?? "").join("") });
+      const data = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
+      if (!text) throw new Error("Empty reply from Gemini");
+      res.json({ text });
     } catch (e) { console.error(e); res.status(502).json({ error: "AI summary failed" }); }
   });
   return router;

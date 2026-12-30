@@ -111,3 +111,8 @@ model Review {
 
   @@unique([userId, productId])
 }
+
+model SiteImage {
+  key  String @id
+  data String
+}
