@@ -13,8 +13,8 @@ export const pages = {
     ["Styling", "Pair heavy silks with simple jewellery, or light drapes with a statement blouse."],
   ]],
   contact: ["Contact", [
-    ["Phone and WhatsApp", "[Add phone number]"],
-    ["Email", "[Add email address]"],
+    ["Phone and WhatsApp", "+91 96770 04838"],
+    ["Email", "zainabysara@gmail.com"],
     ["Visit", "[Add boutique address and business hours]"],
   ]],
   offers: ["Offers", [["Current offers", "[Add current offers]"]]],
@@ -22,7 +22,7 @@ export const pages = {
   policies: ["Policies and FAQ", [
     ["Delivery", "[Add delivery areas, charges and timelines]"],
     ["Returns and cancellation", "[Add your return and cancellation terms]"],
-    ["Privacy", "[Add how customer details are stored and used]"],
+    ["Privacy", "We store your name, email, phone and address to handle orders. When you are signed in, we also record your logins, the sarees you view and cart activity, visible to our shop admin."],
     ["Terms", "[Add terms and conditions]"],
   ]],
 } as const;

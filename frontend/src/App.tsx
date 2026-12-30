@@ -69,8 +69,8 @@ export default function App() {
         </Routes>
       )}
       {!showIntro && ["/", "/home", "/collections", "/products"].includes(pathname) && (
-        <a href={`${social.whatsapp}?text=${encodeURIComponent("Hi Zaina")}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="fixed right-3 bottom-40 z-40 grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-xl transition hover:scale-110 print:hidden lg:bottom-24">
-          <img src="/assets/whatsapp.svg" alt="" className="size-8" />
+        <a href={`${social.whatsapp}?text=${encodeURIComponent("Hi Zaina")}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="fixed right-3 bottom-40 z-40 grid size-11 md:size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-xl transition hover:scale-110 print:hidden lg:bottom-24">
+          <img src="/assets/whatsapp.svg" alt="" className="size-6 md:size-8" />
         </a>
       )}
     </>

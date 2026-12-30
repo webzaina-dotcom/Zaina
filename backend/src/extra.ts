@@ -53,7 +53,20 @@ export function extra(db: PrismaClient, secret: string) {
           views: today.filter((e) => e.type === "VIEW").length, logins: today.filter((e) => e.type === "LOGIN").length,
           orders: placed.filter((o) => day(o.createdAt) === date).length };
       });
+      const [customers, activity] = await Promise.all([
+        db.user.findMany({ where: { role: "CUSTOMER" }, orderBy: { createdAt: "desc" }, take: 200, select: { id: true, name: true, email: true, mobile: true, address: true, createdAt: true, orders: { select: { total: true, status: true } } } }),
+        db.event.findMany({ where: { userId: { not: null } }, orderBy: { createdAt: "desc" }, take: 5000, select: { userId: true, type: true, productId: true, createdAt: true } }),
+      ]);
+      const people = customers.map(({ id, orders: bought, ...u }) => {
+        const mine = activity.filter((e) => e.userId === id);
+        const count = (type: string) => mine.filter((e) => e.type === type).length;
+        const live = bought.filter((o) => o.status !== "CANCELLED");
+        return { ...u, id, lastSeen: mine[0]?.createdAt ?? null, logins: count("LOGIN"), views: count("VIEW"), carts: count("CART"),
+          orders: live.length, spent: live.reduce((sum, o) => sum + Number(o.total), 0),
+          viewed: [...new Set(mine.filter((e) => e.type === "VIEW").map((e) => name(e.productId)))].slice(0, 5) };
+      });
       res.json({
+        people,
         daily,
         visitors: visitors.length, loggedIn: loggedIn.length, orderCount: await db.order.count(),
         views: views.map((v) => [name(v.productId), v._count.productId]),

@@ -5,7 +5,8 @@ import { api } from "../../services/api";
 
 type Rows = [string, number][];
 type Day = { date: string; visitors: number; views: number; logins: number; orders: number };
-type Stats = { daily: Day[]; visitors: number; loggedIn: number; orderCount: number; views: Rows; carts: Rows; sold: Rows; logins: [string, string][]; orders: { number: number; total: string; paid: boolean; status: string }[] };
+type Person = { id: string; name: string; email: string; mobile: string | null; address: string | null; createdAt: string; lastSeen: string | null; logins: number; views: number; carts: number; orders: number; spent: number; viewed: string[] };
+type Stats = { people: Person[]; daily: Day[]; visitors: number; loggedIn: number; orderCount: number; views: Rows; carts: Rows; sold: Rows; logins: [string, string][]; orders: { number: number; total: string; paid: boolean; status: string }[] };
 const card = "rounded-3xl bg-white p-6 shadow-xl shadow-[#6d1830]/10";
 
 function Graph({ title, days, value, color }: { title: string; days: Day[]; value: Exclude<keyof Day, "date">; color: string }) {
@@ -23,6 +24,45 @@ function Graph({ title, days, value, color }: { title: string; days: Day[]; valu
         {nums.map((n, i) => <rect key={i} x={(i / 13) * 300 - 11} width="22" height="104" fill="transparent"><title>{`${days[i].date}: ${n}`}</title></rect>)}
       </svg>
       <p className="flex justify-between text-[11px] text-navy/50"><span>{days[0]?.date.slice(5)}</span><span>peak {Math.max(0, ...nums)}</span><span>{days.at(-1)?.date.slice(5)}</span></p>
+    </section>
+  );
+}
+
+function People({ people }: { people: Person[] }) {
+  const [q, setQ] = useState("");
+  const shown = people.filter((p) => `${p.name} ${p.email} ${p.mobile}`.toLowerCase().includes(q.toLowerCase()));
+  const when = (d: string | null) => (d ? new Date(d).toLocaleString("en-IN") : "—");
+  const download = () => {
+    const cell = (v: unknown) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const rows = [["Name", "Email", "Phone", "Address", "Joined", "Last seen", "Logins", "Views", "Cart adds", "Orders", "Spent"],
+      ...shown.map((p) => [p.name, p.email, p.mobile, p.address, when(p.createdAt), when(p.lastSeen), p.logins, p.views, p.carts, p.orders, p.spent])];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
+    a.download = "zaina-customers.csv"; a.click(); URL.revokeObjectURL(a.href);
+  };
+  const today = new Date().toDateString();
+  return (
+    <section className={`${card} mb-6`}>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="mr-auto text-xl">Customers ({people.length}) · active today {people.filter((p) => p.lastSeen && new Date(p.lastSeen).toDateString() === today).length}</h2>
+        <input aria-label="Search customers" placeholder="Name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} className="rounded-full bg-ivory px-4 py-2 text-sm" />
+        <button onClick={download} className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-white">Download CSV</button>
+      </div>
+      {!shown.length && <p className="mt-4 text-sm">No customers found.</p>}
+      {shown.map((p) => (
+        <details key={p.id} className="mt-3 rounded-2xl border border-champagne p-3 text-sm">
+          <summary className="flex cursor-pointer items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-champagne font-semibold">{p.name[0]?.toUpperCase()}</span>
+            <span className="min-w-0 flex-1"><b className="block truncate">{p.name}</b><span className="block truncate text-xs text-navy/60">{p.email}</span></span>
+            <span className="text-right text-xs">{p.views} views<br />{p.orders} orders</span>
+          </summary>
+          <div className="mt-3 grid gap-1 border-t border-champagne pt-3 break-words sm:grid-cols-2">
+            <p>Phone: {p.mobile || "—"}</p><p>Address: {p.address || "—"}</p><p>Joined: {when(p.createdAt)}</p><p>Last seen: {when(p.lastSeen)}</p>
+            <p>Logins: {p.logins} · Cart adds: {p.carts}</p><p>Total spent: ₹{p.spent.toLocaleString("en-IN")}</p>
+            <p className="sm:col-span-2">Viewed: {p.viewed.join(", ") || "—"}</p>
+          </div>
+        </details>
+      ))}
     </section>
   );
 }
@@ -54,7 +94,8 @@ export default function MonitorPage() {
         <Graph title="Orders" days={data.daily ?? []} value="orders" color="#1d4ed8" />
       </div>
       <p className={`${card} mb-6`}>Summary: {data.views[0] ? `${data.views[0][0]} is the most viewed saree. ` : "No product views yet. "}{data.sold[0] ? `${data.sold[0][0]} is ordered the most.` : "No orders yet."}</p>
-      <div className="mb-6"><button className="btn" onClick={() => { setAi("Thinking…"); api<{ text: string }>("/admin/summary", data).then((r) => setAi(r.text)).catch((e: Error) => setAi(e.message)); }}>AI summary</button>{ai && <p className={`${card} mt-3 whitespace-pre-line`}>{ai}</p>}</div>
+      <div className="mb-6"><button className="btn" onClick={() => { setAi("Thinking…"); api<{ text: string }>("/admin/summary", { ...data, people: undefined }).then((r) => setAi(r.text)).catch((e: Error) => setAi(e.message)); }}>AI summary</button>{ai && <p className={`${card} mt-3 whitespace-pre-line`}>{ai}</p>}</div>
+      <People people={data.people ?? []} />
       <div className="grid gap-4 md:grid-cols-2">
         {list("Most viewed", data.views)}{list("Most added to cart", data.carts)}{list("Most ordered", data.sold)}
         {list("Recent orders", data.orders.map((o) => [`#${o.number} · ₹${o.total} · ${o.status}`, o.paid ? "Paid" : "Unpaid"]))}
