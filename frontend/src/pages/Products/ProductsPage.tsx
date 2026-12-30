@@ -32,11 +32,11 @@ export default function ProductsPage() {
     <Shell full>
       <section className="relative bg-[#f6d3d0] bg-cover bg-right px-6 py-20 md:px-32 md:py-28" style={{ backgroundImage: `url(${banner})` }}>
         {bannerButton}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-[#f7dcd8] to-transparent" />
-        <p className="text-xs font-semibold tracking-widest">PREMIUM INDIAN SAREES</p>
+                <p className="text-xs font-semibold tracking-widest">PREMIUM INDIAN SAREES</p>
         <h1 className="py-2 font-head text-6xl text-[#06172e]">Our Collections</h1>
         <p className="font-script text-3xl text-[#7c1f3d]">Discover Timeless Elegance</p>
       </section>
+      <div className="zari shadow-lg" />
       <div className="bg-linear-to-b from-[#f7dcd8] to-[#efd3b5]"><div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[280px_1fr]">
         <aside className="h-fit overflow-hidden rounded-3xl bg-white/80 text-[13px] font-medium shadow-xl backdrop-blur">
           <h2 className="flex items-center gap-2 border-b border-champagne p-5 !font-sans text-sm font-semibold uppercase tracking-[0.25em] text-[#7c1f3d]"><SlidersHorizontal size={20} />Refine</h2>
@@ -58,11 +58,14 @@ export default function ProductsPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <p className="mr-auto">Showing {items.length} sarees</p>
-            <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-lg border border-champagne bg-white p-2">
-              <option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
-            </select>
-            <button aria-label="Grid view" aria-pressed={!list} onClick={() => setList(false)}><LayoutGrid /></button>
-            <button aria-label="List view" aria-pressed={list} onClick={() => setList(true)}><List /></button>
+            <label className="flex items-center gap-2 rounded-full bg-white py-2 pr-3 pl-5 shadow-lg"><span className="text-[10px] font-semibold uppercase tracking-widest text-navy/50">Sort</span>
+              <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)} className="cursor-pointer bg-transparent font-semibold text-navy">
+                <option value="new">Newest</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+              </select></label>
+            <div className="flex gap-1 rounded-full bg-white p-1 shadow-lg">
+              {([["Grid view", false, LayoutGrid], ["List view", true, List]] as const).map(([name, value, Icon]) => (
+                <button key={name} aria-label={name} aria-pressed={list === value} onClick={() => setList(value)} className={`grid size-9 place-items-center rounded-full ${list === value ? "bg-[#7c1f3d] text-white" : "text-navy"}`}><Icon size={18} /></button>))}
+            </div>
           </div>
           {error && <p role="alert" className="mt-4 text-rose">{error}</p>}
           <div className={`mt-6 grid gap-7 ${list ? "max-w-sm" : "grid-cols-2 lg:grid-cols-3"}`}>

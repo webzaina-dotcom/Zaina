@@ -40,7 +40,21 @@ export function extra(db: PrismaClient, secret: string) {
       ]);
       const users = await db.user.findMany({ where: { id: { in: logins.map((l) => l.userId!) } }, select: { id: true, name: true, email: true } });
       const name = (id: string | null) => names.find((p) => p.id === id)?.name ?? "Removed product";
+      const day = (d: Date) => new Date(d.getTime() + 19800000).toISOString().slice(0, 10);
+      const since = new Date(Date.now() - 14 * 864e5);
+      const [events, placed] = await Promise.all([
+        db.event.findMany({ where: { createdAt: { gte: since } }, select: { type: true, visitor: true, createdAt: true } }),
+        db.order.findMany({ where: { createdAt: { gte: since }, status: { not: "CANCELLED" } }, select: { createdAt: true } }),
+      ]);
+      const daily = Array.from({ length: 14 }, (_, i) => {
+        const date = day(new Date(Date.now() - (13 - i) * 864e5));
+        const today = events.filter((e) => day(e.createdAt) === date);
+        return { date, visitors: new Set(today.filter((e) => e.type === "VISIT").map((e) => e.visitor)).size,
+          views: today.filter((e) => e.type === "VIEW").length, logins: today.filter((e) => e.type === "LOGIN").length,
+          orders: placed.filter((o) => day(o.createdAt) === date).length };
+      });
       res.json({
+        daily,
         visitors: visitors.length, loggedIn: loggedIn.length, orderCount: await db.order.count(),
         views: views.map((v) => [name(v.productId), v._count.productId]),
         carts: carts.map((v) => [name(v.productId), v._count.productId]),
